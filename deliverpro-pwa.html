@@ -1,0 +1,1993 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#FF5C00">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="DeliverPro">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="description" content="تطبيق تتبع الطلبات للمندوبين">
+
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.svg">
+<link rel="icon" href="icon-192.svg">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+
+<title>DeliverPro</title>
+<style>
+/* ============================
+   ROOT VARIABLES
+   ============================ */
+:root {
+  --orange: #FF5C00;
+  --orange2: #FF8533;
+  --dark: #080810;
+  --dark2: #10101C;
+  --card: #161624;
+  --card2: #1C1C2E;
+  --border: #252538;
+  --text: #F0F0FA;
+  --muted: #6B6B8A;
+  --green: #00E676;
+  --green2: #00C853;
+  --yellow: #FFD600;
+  --red: #FF1744;
+  --blue: #00B0FF;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* ============================
+   RESET & BASE
+   ============================ */
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+html { height: 100%; overflow: hidden; }
+
+body {
+  font-family: 'Cairo', sans-serif;
+  background: var(--dark);
+  color: var(--text);
+  height: 100%;
+  overflow: hidden;
+  position: fixed;
+  width: 100%;
+  overscroll-behavior: none;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ============================
+   APP SHELL
+   ============================ */
+#app {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  height: 100dvh;
+  padding-top: var(--safe-top);
+  padding-bottom: var(--safe-bottom);
+}
+
+/* ============================
+   SPLASH SCREEN
+   ============================ */
+#splash {
+  position: fixed;
+  inset: 0;
+  background: var(--dark);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+  transition: opacity 0.5s, transform 0.5s;
+}
+
+#splash.hide {
+  opacity: 0;
+  transform: scale(1.05);
+  pointer-events: none;
+}
+
+.splash-logo {
+  width: 90px;
+  height: 90px;
+  background: var(--orange);
+  border-radius: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 48px;
+  margin-bottom: 20px;
+  box-shadow: 0 0 60px rgba(255,92,0,0.4);
+  animation: splash-bounce 1s ease-in-out;
+}
+
+@keyframes splash-bounce {
+  0% { transform: scale(0); opacity: 0; }
+  60% { transform: scale(1.1); }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+.splash-title {
+  font-size: 32px;
+  font-weight: 900;
+  color: var(--orange);
+  letter-spacing: -1px;
+  animation: fade-up 0.6s 0.3s both;
+}
+
+.splash-sub {
+  font-size: 14px;
+  color: var(--muted);
+  margin-top: 6px;
+  animation: fade-up 0.6s 0.5s both;
+}
+
+.splash-loader {
+  margin-top: 50px;
+  width: 160px;
+  height: 3px;
+  background: var(--card2);
+  border-radius: 3px;
+  overflow: hidden;
+  animation: fade-up 0.6s 0.6s both;
+}
+
+.splash-loader-bar {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, var(--orange), var(--orange2));
+  border-radius: 3px;
+  animation: load-progress 1.5s 0.3s ease-out forwards;
+}
+
+@keyframes load-progress { to { width: 100%; } }
+
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ============================
+   STATUS BAR
+   ============================ */
+.status-bar {
+  background: var(--dark2);
+  border-bottom: 1px solid var(--border);
+  padding: 12px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+}
+
+.sb-logo {
+  font-size: 18px;
+  font-weight: 900;
+  color: var(--orange);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.sb-logo span { font-size: 22px; }
+
+.sb-right { display: flex; align-items: center; gap: 12px; }
+
+.online-pill {
+  background: rgba(0,230,118,0.12);
+  border: 1px solid rgba(0,230,118,0.3);
+  color: var(--green);
+  font-size: 11px;
+  font-weight: 800;
+  padding: 4px 12px;
+  border-radius: 20px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.online-pill.offline {
+  background: rgba(255,23,68,0.12);
+  border-color: rgba(255,23,68,0.3);
+  color: var(--red);
+}
+
+.online-dot {
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+  animation: blink 1.5s infinite;
+}
+
+@keyframes blink { 0%,100% { opacity:1; } 50% { opacity:0.2; } }
+
+.notif-btn {
+  width: 36px; height: 36px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px;
+  cursor: pointer;
+  position: relative;
+}
+
+.notif-badge {
+  position: absolute;
+  top: -4px; right: -4px;
+  background: var(--red);
+  color: white;
+  font-size: 9px;
+  font-weight: 800;
+  width: 15px; height: 15px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  border: 2px solid var(--dark);
+}
+
+/* ============================
+   PAGES
+   ============================ */
+.page {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
+  display: none;
+  padding: 16px;
+  padding-bottom: 90px;
+  animation: page-in 0.3s ease;
+}
+
+.page.active { display: block; }
+
+@keyframes page-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ============================
+   HOME PAGE – HERO
+   ============================ */
+.hero {
+  background: linear-gradient(135deg, #E63500 0%, var(--orange) 50%, #FF7A30 100%);
+  border-radius: 24px;
+  padding: 20px;
+  margin-bottom: 16px;
+  position: relative;
+  overflow: hidden;
+}
+
+.hero::before {
+  content: '';
+  position: absolute;
+  top: -30px; left: -30px;
+  width: 200px; height: 200px;
+  background: rgba(255,255,255,0.06);
+  border-radius: 50%;
+}
+
+.hero::after {
+  content: '';
+  position: absolute;
+  bottom: -50px; right: -20px;
+  width: 160px; height: 160px;
+  background: rgba(0,0,0,0.08);
+  border-radius: 50%;
+}
+
+.hero-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+
+.hero-greeting { font-size: 13px; opacity: 0.85; font-weight: 600; }
+.hero-name { font-size: 22px; font-weight: 900; margin-top: 2px; }
+
+.hero-avatar {
+  width: 48px; height: 48px;
+  background: rgba(255,255,255,0.2);
+  border-radius: 16px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 26px;
+  backdrop-filter: blur(10px);
+}
+
+.hero-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.hero-stat {
+  background: rgba(255,255,255,0.15);
+  border-radius: 14px;
+  padding: 12px 8px;
+  text-align: center;
+  backdrop-filter: blur(10px);
+}
+
+.hero-stat .val { font-size: 22px; font-weight: 900; line-height: 1; }
+.hero-stat .lbl { font-size: 10px; opacity: 0.8; font-weight: 700; margin-top: 3px; }
+
+/* ============================
+   CURRENT ORDER CARD
+   ============================ */
+.section-label {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--muted);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.see-all {
+  font-size: 11px;
+  color: var(--orange);
+  font-weight: 700;
+  cursor: pointer;
+  letter-spacing: 0;
+}
+
+.order-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 18px;
+  margin-bottom: 12px;
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.order-card:active { transform: scale(0.98); }
+
+.order-card.current {
+  border-color: rgba(0,230,118,0.3);
+  background: linear-gradient(135deg, var(--card) 0%, rgba(0,230,118,0.04) 100%);
+}
+
+.order-card.pending { border-color: rgba(255,214,0,0.2); }
+
+.oc-accent {
+  position: absolute;
+  top: 0; right: 0;
+  width: 4px; bottom: 0;
+  border-radius: 0 20px 20px 0;
+}
+
+.oc-accent.green { background: var(--green); }
+.oc-accent.yellow { background: var(--yellow); }
+.oc-accent.red { background: var(--red); }
+.oc-accent.blue { background: var(--blue); }
+
+.oc-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 12px;
+}
+
+.oc-id {
+  font-size: 11px;
+  color: var(--orange);
+  font-weight: 800;
+  font-family: monospace;
+  background: rgba(255,92,0,0.1);
+  padding: 3px 8px;
+  border-radius: 6px;
+}
+
+.oc-badge {
+  font-size: 10px;
+  font-weight: 800;
+  padding: 3px 9px;
+  border-radius: 6px;
+}
+
+.badge-active { background: rgba(0,230,118,0.15); color: var(--green); }
+.badge-pending { background: rgba(255,214,0,0.15); color: var(--yellow); }
+.badge-done { background: rgba(0,176,255,0.15); color: var(--blue); }
+
+.oc-item-name {
+  font-size: 16px;
+  font-weight: 800;
+  margin-bottom: 4px;
+}
+
+.oc-restaurant {
+  font-size: 12px;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 12px;
+}
+
+.oc-addr {
+  font-size: 12px;
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 12px;
+  background: var(--card2);
+  padding: 8px 12px;
+  border-radius: 10px;
+}
+
+.oc-meta {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.oc-meta-item {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.oc-meta-item strong { color: var(--text); font-weight: 700; }
+
+/* Progress Steps */
+.progress-steps {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  margin-bottom: 6px;
+}
+
+.step {
+  flex: 1;
+  height: 5px;
+  background: var(--card2);
+  border-radius: 3px;
+  margin: 0 2px;
+  position: relative;
+  overflow: hidden;
+}
+
+.step.done { background: var(--green); }
+.step.active {
+  background: var(--orange);
+  animation: pulse-step 1.2s ease-in-out infinite alternate;
+}
+
+@keyframes pulse-step { from { opacity: 1; } to { opacity: 0.4; } }
+
+.step-labels {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+
+.step-label {
+  font-size: 9px;
+  color: var(--muted);
+  font-weight: 700;
+  flex: 1;
+  text-align: center;
+}
+
+.step-label.done { color: var(--green); }
+.step-label.active { color: var(--orange); }
+
+/* Action buttons */
+.action-row {
+  display: flex;
+  gap: 8px;
+}
+
+.btn {
+  flex: 1;
+  padding: 12px 8px;
+  border-radius: 12px;
+  font-family: 'Cairo', sans-serif;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: all 0.15s;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.btn:active { transform: scale(0.96); }
+
+.btn-primary { background: var(--orange); color: white; }
+.btn-secondary { background: var(--card2); color: var(--text); border: 1px solid var(--border); }
+.btn-green { background: var(--green2); color: white; }
+.btn-danger { background: rgba(255,23,68,0.15); color: var(--red); border: 1px solid rgba(255,23,68,0.3); }
+
+/* ============================
+   QUICK STATS ROW
+   ============================ */
+.quick-stats {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.qs-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 14px;
+  text-align: center;
+}
+
+.qs-val { font-size: 26px; font-weight: 900; }
+.qs-lbl { font-size: 10px; color: var(--muted); font-weight: 700; margin-top: 2px; }
+
+/* ============================
+   MAP PAGE
+   ============================ */
+.map-wrapper {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  overflow: hidden;
+  margin-bottom: 16px;
+  position: relative;
+}
+
+.map-visual {
+  height: 240px;
+  background: #0D1117;
+  position: relative;
+  overflow: hidden;
+}
+
+.map-grid-lines {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(37,37,56,0.5) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(37,37,56,0.5) 1px, transparent 1px);
+  background-size: 36px 36px;
+}
+
+/* Road network */
+.road { position: absolute; background: rgba(255,255,255,0.07); border-radius: 4px; }
+.road-h { height: 8px; left: 0; right: 0; }
+.road-v { width: 8px; top: 0; bottom: 0; }
+
+/* Current position pulse */
+.my-location {
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 20;
+}
+
+.my-dot {
+  width: 20px; height: 20px;
+  background: var(--blue);
+  border-radius: 50%;
+  border: 3px solid white;
+  box-shadow: 0 0 12px rgba(0,176,255,0.6);
+  position: relative;
+  z-index: 2;
+}
+
+.my-pulse {
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  width: 50px; height: 50px;
+  border-radius: 50%;
+  background: rgba(0,176,255,0.2);
+  animation: location-pulse 2s ease-out infinite;
+}
+
+@keyframes location-pulse {
+  0% { transform: translate(-50%,-50%) scale(0.5); opacity: 1; }
+  100% { transform: translate(-50%,-50%) scale(2); opacity: 0; }
+}
+
+/* Destination pin */
+.dest-pin {
+  position: absolute;
+  top: 25%; right: 30%;
+  z-index: 15;
+  text-align: center;
+  animation: pin-bounce 3s ease-in-out infinite;
+}
+
+@keyframes pin-bounce {
+  0%,100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+
+.pin-dot {
+  width: 36px; height: 36px;
+  background: var(--orange);
+  border-radius: 50% 50% 50% 0;
+  transform: rotate(-45deg);
+  margin: 0 auto;
+  box-shadow: 0 4px 16px rgba(255,92,0,0.5);
+  display: flex; align-items: center; justify-content: center;
+}
+
+.pin-emoji {
+  font-size: 16px;
+  transform: rotate(45deg);
+}
+
+.pin-label {
+  font-size: 10px;
+  font-weight: 800;
+  background: var(--dark2);
+  border: 1px solid var(--border);
+  padding: 3px 8px;
+  border-radius: 6px;
+  margin-top: 6px;
+  white-space: nowrap;
+  color: var(--text);
+}
+
+/* Route path */
+.route-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 10;
+}
+
+/* Map info bar */
+.map-info {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border-top: 1px solid var(--border);
+}
+
+.map-info-item {
+  padding: 14px 10px;
+  text-align: center;
+  border-left: 1px solid var(--border);
+}
+
+.map-info-item:last-child { border-left: none; }
+.map-info-val { font-size: 20px; font-weight: 900; color: var(--orange); }
+.map-info-lbl { font-size: 10px; color: var(--muted); font-weight: 700; margin-top: 2px; }
+
+/* Navigate btn */
+.nav-btn {
+  width: 100%;
+  padding: 14px;
+  background: linear-gradient(135deg, var(--orange), var(--orange2));
+  color: white;
+  border: none;
+  border-radius: 14px;
+  font-family: 'Cairo', sans-serif;
+  font-size: 15px;
+  font-weight: 800;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 16px;
+  box-shadow: 0 6px 20px rgba(255,92,0,0.35);
+  transition: all 0.2s;
+}
+
+.nav-btn:active { transform: scale(0.97); }
+
+/* ============================
+   ORDERS PAGE
+   ============================ */
+.filter-bar {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+  overflow-x: auto;
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+  padding-bottom: 2px;
+}
+
+.filter-bar::-webkit-scrollbar { display: none; }
+
+.f-chip {
+  padding: 7px 16px;
+  border-radius: 20px;
+  font-family: 'Cairo', sans-serif;
+  font-size: 12px;
+  font-weight: 800;
+  white-space: nowrap;
+  cursor: pointer;
+  border: 1.5px solid var(--border);
+  background: var(--card);
+  color: var(--muted);
+  transition: all 0.2s;
+  flex-shrink: 0;
+}
+
+.f-chip.active {
+  background: var(--orange);
+  border-color: var(--orange);
+  color: white;
+}
+
+/* ============================
+   EARNINGS PAGE
+   ============================ */
+.earnings-hero {
+  background: linear-gradient(135deg, #1a7a45, #00994d);
+  border-radius: 24px;
+  padding: 24px 20px;
+  margin-bottom: 16px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.earnings-hero::before {
+  content: '';
+  position: absolute;
+  top: -40px; right: -40px;
+  width: 180px; height: 180px;
+  background: rgba(255,255,255,0.06);
+  border-radius: 50%;
+}
+
+.eh-label { font-size: 13px; opacity: 0.75; font-weight: 600; }
+.eh-amount { font-size: 48px; font-weight: 900; line-height: 1; margin: 6px 0; }
+.eh-amount span { font-size: 22px; font-weight: 700; }
+
+.eh-row {
+  display: flex;
+  justify-content: center;
+  gap: 24px;
+  margin-top: 16px;
+}
+
+.eh-item { text-align: center; }
+.eh-item .v { font-size: 18px; font-weight: 900; }
+.eh-item .l { font-size: 10px; opacity: 0.75; margin-top: 2px; font-weight: 600; }
+
+/* Bar chart */
+.bar-chart {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 18px;
+  margin-bottom: 12px;
+}
+
+.bar-chart-title {
+  font-size: 13px;
+  font-weight: 800;
+  margin-bottom: 16px;
+}
+
+.bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  height: 100px;
+}
+
+.bar-col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 5px; }
+
+.bar-track {
+  width: 100%;
+  background: var(--card2);
+  border-radius: 6px 6px 0 0;
+  position: relative;
+  flex: 1;
+  display: flex;
+  align-items: flex-end;
+}
+
+.bar-fill {
+  width: 100%;
+  border-radius: 6px 6px 0 0;
+  background: linear-gradient(to top, #00994d, var(--green));
+  transition: height 1s cubic-bezier(0.34, 1.56, 0.64, 1);
+  min-height: 4px;
+}
+
+.bar-fill.today {
+  background: linear-gradient(to top, var(--orange), var(--orange2));
+}
+
+.bar-day { font-size: 9px; color: var(--muted); font-weight: 700; }
+.bar-val { font-size: 10px; font-weight: 800; color: var(--text); }
+
+/* Breakdown card */
+.breakdown-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  overflow: hidden;
+  margin-bottom: 12px;
+}
+
+.bc-row {
+  display: flex;
+  align-items: center;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--border);
+  gap: 12px;
+}
+
+.bc-row:last-child { border-bottom: none; }
+
+.bc-icon {
+  width: 38px; height: 38px;
+  border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px;
+  flex-shrink: 0;
+}
+
+.bc-label { flex: 1; font-size: 13px; font-weight: 700; }
+.bc-sub { font-size: 11px; color: var(--muted); font-weight: 600; margin-top: 1px; }
+.bc-amount { font-size: 16px; font-weight: 900; }
+
+/* ============================
+   PROFILE PAGE
+   ============================ */
+.profile-hero {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  padding: 24px;
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.profile-avatar {
+  width: 72px; height: 72px;
+  background: linear-gradient(135deg, var(--orange), #E63500);
+  border-radius: 22px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 38px;
+  flex-shrink: 0;
+  box-shadow: 0 8px 24px rgba(255,92,0,0.3);
+}
+
+.profile-name { font-size: 20px; font-weight: 900; }
+.profile-id { font-size: 12px; color: var(--muted); font-family: monospace; margin-top: 2px; }
+
+.profile-badges {
+  display: flex;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.p-badge {
+  font-size: 10px;
+  font-weight: 800;
+  padding: 3px 9px;
+  border-radius: 6px;
+  background: rgba(255,92,0,0.15);
+  color: var(--orange);
+}
+
+.settings-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  overflow: hidden;
+  margin-bottom: 12px;
+}
+
+.setting-row {
+  display: flex;
+  align-items: center;
+  padding: 15px 18px;
+  border-bottom: 1px solid var(--border);
+  gap: 14px;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.setting-row:last-child { border-bottom: none; }
+.setting-row:active { background: rgba(255,255,255,0.03); }
+
+.sr-icon {
+  width: 36px; height: 36px;
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 17px;
+  flex-shrink: 0;
+}
+
+.sr-label { flex: 1; font-size: 14px; font-weight: 700; }
+.sr-sub { font-size: 11px; color: var(--muted); margin-top: 1px; }
+.sr-arrow { color: var(--muted); font-size: 14px; }
+
+/* Toggle switch */
+.toggle {
+  width: 44px; height: 24px;
+  background: var(--card2);
+  border-radius: 12px;
+  position: relative;
+  cursor: pointer;
+  border: 1.5px solid var(--border);
+  transition: background 0.3s;
+}
+
+.toggle.on { background: var(--green); border-color: var(--green); }
+
+.toggle::after {
+  content: '';
+  position: absolute;
+  width: 18px; height: 18px;
+  background: white;
+  border-radius: 50%;
+  top: 1px; right: 2px;
+  transition: transform 0.3s;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.3);
+}
+
+.toggle.on::after { transform: translateX(-20px); }
+
+/* ============================
+   BOTTOM NAV
+   ============================ */
+.bottom-nav {
+  background: var(--dark2);
+  border-top: 1px solid var(--border);
+  display: flex;
+  padding: 8px 0;
+  flex-shrink: 0;
+  position: relative;
+  z-index: 50;
+}
+
+.bn-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  cursor: pointer;
+  padding: 6px 0;
+  position: relative;
+  transition: all 0.2s;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.bn-icon {
+  font-size: 22px;
+  transition: transform 0.2s;
+  line-height: 1;
+}
+
+.bn-label {
+  font-size: 10px;
+  font-weight: 800;
+  color: var(--muted);
+  transition: color 0.2s;
+}
+
+.bn-item.active .bn-label { color: var(--orange); }
+.bn-item.active .bn-icon { transform: scale(1.15); }
+
+.bn-indicator {
+  position: absolute;
+  top: 0;
+  width: 32px; height: 3px;
+  background: var(--orange);
+  border-radius: 0 0 3px 3px;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+.bn-item.active .bn-indicator { opacity: 1; }
+
+.bn-notif {
+  position: absolute;
+  top: 4px; right: calc(50% - 18px);
+  width: 8px; height: 8px;
+  background: var(--red);
+  border-radius: 50%;
+  border: 2px solid var(--dark2);
+}
+
+/* ============================
+   TOAST / ALERTS
+   ============================ */
+.toast {
+  position: fixed;
+  bottom: 90px;
+  left: 50%;
+  transform: translateX(-50%) translateY(20px);
+  background: var(--card2);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 12px 20px;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+  box-shadow: 0 8px 30px rgba(0,0,0,0.4);
+  z-index: 9998;
+  opacity: 0;
+  transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* New order alert */
+.new-order-alert {
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0,0,0,0.7);
+  z-index: 9990;
+  display: none;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 20px;
+  backdrop-filter: blur(4px);
+}
+
+.new-order-alert.show { display: flex; }
+
+.noa-sheet {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 28px;
+  padding: 24px;
+  width: 100%;
+  max-width: 420px;
+  animation: sheet-up 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes sheet-up {
+  from { transform: translateY(100%); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+.noa-header {
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+.noa-icon {
+  font-size: 48px;
+  display: block;
+  margin-bottom: 10px;
+  animation: ring 0.5s ease-in-out infinite alternate;
+}
+
+@keyframes ring {
+  from { transform: rotate(-15deg); }
+  to { transform: rotate(15deg); }
+}
+
+.noa-title { font-size: 20px; font-weight: 900; }
+.noa-sub { font-size: 13px; color: var(--muted); margin-top: 4px; }
+
+.noa-details {
+  background: var(--card2);
+  border-radius: 16px;
+  padding: 16px;
+  margin-bottom: 16px;
+}
+
+.noa-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 0;
+  font-size: 13px;
+}
+
+.noa-row:not(:last-child) { border-bottom: 1px solid var(--border); }
+.noa-key { color: var(--muted); font-weight: 600; }
+.noa-val { font-weight: 800; }
+
+.noa-timer {
+  text-align: center;
+  font-size: 12px;
+  color: var(--muted);
+  margin-bottom: 14px;
+}
+
+.timer-count {
+  font-size: 28px;
+  font-weight: 900;
+  color: var(--orange);
+  display: block;
+}
+
+.noa-actions { display: flex; gap: 10px; }
+
+/* ============================
+   INSTALL BANNER
+   ============================ */
+.install-banner {
+  position: fixed;
+  bottom: 80px;
+  left: 12px; right: 12px;
+  background: linear-gradient(135deg, var(--orange), var(--orange2));
+  border-radius: 18px;
+  padding: 14px 18px;
+  display: none;
+  align-items: center;
+  gap: 12px;
+  z-index: 8000;
+  box-shadow: 0 8px 32px rgba(255,92,0,0.35);
+  animation: banner-up 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.install-banner.show { display: flex; }
+
+@keyframes banner-up {
+  from { transform: translateY(20px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+.ib-icon { font-size: 28px; }
+.ib-text { flex: 1; }
+.ib-title { font-size: 13px; font-weight: 800; }
+.ib-sub { font-size: 11px; opacity: 0.85; margin-top: 1px; }
+
+.ib-btn {
+  background: rgba(255,255,255,0.25);
+  border: none;
+  color: white;
+  font-family: 'Cairo', sans-serif;
+  font-size: 12px;
+  font-weight: 800;
+  padding: 7px 14px;
+  border-radius: 10px;
+  cursor: pointer;
+  backdrop-filter: blur(10px);
+  white-space: nowrap;
+}
+
+.ib-close {
+  width: 28px; height: 28px;
+  background: rgba(255,255,255,0.2);
+  border: none;
+  border-radius: 50%;
+  color: white;
+  font-size: 14px;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+
+/* ============================
+   UTILS
+   ============================ */
+.divider {
+  height: 1px;
+  background: var(--border);
+  margin: 4px 0 16px;
+}
+
+.text-green { color: var(--green); }
+.text-orange { color: var(--orange); }
+.text-yellow { color: var(--yellow); }
+.text-red { color: var(--red); }
+.text-blue { color: var(--blue); }
+.text-muted { color: var(--muted); }
+.fw-900 { font-weight: 900; }
+.fs-12 { font-size: 12px; }
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 0; height: 0; }
+</style>
+</head>
+<body>
+
+<!-- ===================== SPLASH SCREEN ===================== -->
+<div id="splash">
+  <div class="splash-logo">🚀</div>
+  <div class="splash-title">DeliverPro</div>
+  <div class="splash-sub">تطبيق المندوب الذكي</div>
+  <div class="splash-loader">
+    <div class="splash-loader-bar"></div>
+  </div>
+</div>
+
+<!-- ===================== MAIN APP ===================== -->
+<div id="app">
+
+  <!-- Status Bar -->
+  <div class="status-bar">
+    <div class="sb-logo">
+      <span>🚀</span> DeliverPro
+    </div>
+    <div class="sb-right">
+      <div class="online-pill" id="onlinePill" onclick="toggleOnline()">
+        <div class="online-dot"></div>
+        <span id="onlineText">متصل</span>
+      </div>
+      <div class="notif-btn" onclick="showNewOrder()">
+        🔔
+        <div class="notif-badge" id="notifBadge">2</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========== HOME PAGE =========== -->
+  <div class="page active" id="page-home">
+    <!-- Hero -->
+    <div class="hero">
+      <div class="hero-top">
+        <div>
+          <div class="hero-greeting">صباح الخير 👋</div>
+          <div class="hero-name">محمد علي</div>
+        </div>
+        <div class="hero-avatar">🏍️</div>
+      </div>
+      <div class="hero-stats">
+        <div class="hero-stat">
+          <div class="val" id="h-orders">5</div>
+          <div class="lbl">طلبات اليوم</div>
+        </div>
+        <div class="hero-stat">
+          <div class="val">230<span style="font-size:14px">ج</span></div>
+          <div class="lbl">أرباح اليوم</div>
+        </div>
+        <div class="hero-stat">
+          <div class="val">⭐4.9</div>
+          <div class="lbl">تقييمك</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Current Order -->
+    <div class="section-label">
+      <span>📦 الطلب الحالي</span>
+      <span class="see-all" onclick="switchPage('orders')">كل الطلبات ←</span>
+    </div>
+
+    <div class="order-card current">
+      <div class="oc-accent green"></div>
+      <div class="oc-header">
+        <span class="oc-id">#ORD-2847</span>
+        <span class="oc-badge badge-active">🟢 في الطريق</span>
+      </div>
+      <div class="oc-item-name">برجر دبل + بيبسي + بطاطس</div>
+      <div class="oc-restaurant">🍔 برجر كينج مدينة نصر</div>
+      <div class="oc-addr">
+        📍 شارع عباس العقاد، مدينة نصر، الدور الأول، شقة 12
+      </div>
+      <div class="oc-meta">
+        <div class="oc-meta-item">⏱️ <strong>12 دقيقة</strong> متبقية</div>
+        <div class="oc-meta-item">📏 <strong>2.4 كم</strong> متبقي</div>
+        <div class="oc-meta-item">💰 <strong>85 ج</strong></div>
+      </div>
+      <div class="progress-steps">
+        <div class="step done"></div>
+        <div class="step done"></div>
+        <div class="step active"></div>
+        <div class="step"></div>
+      </div>
+      <div class="step-labels">
+        <div class="step-label done">استلام</div>
+        <div class="step-label done">مستلم</div>
+        <div class="step-label active">توصيل</div>
+        <div class="step-label">تسليم</div>
+      </div>
+      <div class="action-row">
+        <button class="btn btn-primary" onclick="toast('📞 جاري الاتصال بالعميل...')">📞 اتصال</button>
+        <button class="btn btn-secondary" onclick="switchPage('map')">🗺️ خريطة</button>
+        <button class="btn btn-green" onclick="completeOrder()">✅ تسليم</button>
+      </div>
+    </div>
+
+    <!-- Next Orders -->
+    <div class="section-label" style="margin-top:4px">
+      <span>📋 الطلبات القادمة</span>
+      <span class="oc-badge badge-pending">2 انتظار</span>
+    </div>
+
+    <div class="order-card">
+      <div class="oc-accent yellow"></div>
+      <div class="oc-header">
+        <span class="oc-id">#ORD-2851</span>
+        <span class="oc-badge badge-pending">🟡 انتظار</span>
+      </div>
+      <div class="oc-item-name">كشري كبير + عصير مانجو</div>
+      <div class="oc-restaurant">🍛 كشري التحرير – الزيتون</div>
+      <div class="oc-addr">📍 شارع النزهة، الزيتون، عمارة 8</div>
+      <div class="oc-meta">
+        <div class="oc-meta-item">⏱️ <strong>~35 دقيقة</strong></div>
+        <div class="oc-meta-item">💰 <strong>45 ج</strong></div>
+      </div>
+    </div>
+
+    <div class="order-card">
+      <div class="oc-accent blue"></div>
+      <div class="oc-header">
+        <span class="oc-id">#ORD-2853</span>
+        <span class="oc-badge badge-pending">🟡 انتظار</span>
+      </div>
+      <div class="oc-item-name">بيتزا وسط + دجاج مشوي</div>
+      <div class="oc-restaurant">🍕 بيتزا هت – نصر سيتي</div>
+      <div class="oc-addr">📍 حي السفارات، مدينة نصر</div>
+      <div class="oc-meta">
+        <div class="oc-meta-item">⏱️ <strong>~55 دقيقة</strong></div>
+        <div class="oc-meta-item">💰 <strong>120 ج</strong></div>
+      </div>
+    </div>
+
+    <!-- Quick Stats -->
+    <div class="section-label" style="margin-top:4px">⚡ إحصائيات سريعة</div>
+    <div class="quick-stats">
+      <div class="qs-card">
+        <div class="qs-val text-green">18.4<span style="font-size:14px"> كم</span></div>
+        <div class="qs-lbl">مسافة اليوم</div>
+      </div>
+      <div class="qs-card">
+        <div class="qs-val text-orange">2:15<span style="font-size:14px"> س</span></div>
+        <div class="qs-lbl">ساعات العمل</div>
+      </div>
+      <div class="qs-card">
+        <div class="qs-val text-blue">34<span style="font-size:14px"> د</span></div>
+        <div class="qs-lbl">متوسط التوصيل</div>
+      </div>
+      <div class="qs-card">
+        <div class="qs-val text-yellow">46<span style="font-size:14px"> ج</span></div>
+        <div class="qs-lbl">متوسط الطلب</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========== MAP PAGE =========== -->
+  <div class="page" id="page-map">
+    <div class="section-label" style="margin-bottom:14px">
+      <span>🗺️ الخريطة المباشرة</span>
+      <span class="oc-badge badge-active">📍 GPS نشط</span>
+    </div>
+
+    <div class="map-wrapper">
+      <div class="map-visual">
+        <div class="map-grid-lines"></div>
+        <!-- Roads -->
+        <div class="road road-h" style="top:35%"></div>
+        <div class="road road-h" style="top:65%"></div>
+        <div class="road road-v" style="right:30%"></div>
+        <div class="road road-v" style="right:60%"></div>
+
+        <!-- Route SVG -->
+        <svg class="route-svg" viewBox="0 0 100 100" preserveAspectRatio="none">
+          <defs>
+            <marker id="arrow" markerWidth="6" markerHeight="6" refX="3" refY="3" orient="auto">
+              <path d="M0,0 L0,6 L6,3 z" fill="#FF5C00"/>
+            </marker>
+          </defs>
+          <path d="M50,50 Q40,40 35,30" stroke="#FF5C00" stroke-width="1.5" fill="none"
+            stroke-dasharray="4,3" opacity="0.8" marker-end="url(#arrow)"/>
+          <path d="M50,50 Q55,40 62,30" stroke="#FF5C00" stroke-width="1" fill="none"
+            stroke-dasharray="3,3" opacity="0.3"/>
+        </svg>
+
+        <!-- My location -->
+        <div class="my-location">
+          <div class="my-pulse"></div>
+          <div class="my-dot"></div>
+        </div>
+
+        <!-- Destination -->
+        <div class="dest-pin" style="top:20%;right:35%">
+          <div class="pin-dot"><div class="pin-emoji">📦</div></div>
+          <div class="pin-label">العميل</div>
+        </div>
+
+        <!-- Store -->
+        <div class="dest-pin" style="top:60%;right:55%;animation-delay:0.5s">
+          <div class="pin-dot" style="background:#00B0FF;box-shadow:0 4px 16px rgba(0,176,255,0.5)"><div class="pin-emoji">🍔</div></div>
+          <div class="pin-label">المطعم</div>
+        </div>
+      </div>
+
+      <div class="map-info">
+        <div class="map-info-item">
+          <div class="map-info-val">2.4</div>
+          <div class="map-info-lbl">كم متبقي</div>
+        </div>
+        <div class="map-info-item">
+          <div class="map-info-val">12</div>
+          <div class="map-info-lbl">دقيقة</div>
+        </div>
+        <div class="map-info-item">
+          <div class="map-info-val">35</div>
+          <div class="map-info-lbl">كم/س</div>
+        </div>
+      </div>
+    </div>
+
+    <button class="nav-btn" onclick="toast('🗺️ جاري فتح Google Maps...')">
+      🧭 ابدأ التنقل عبر Google Maps
+    </button>
+
+    <div class="section-label">📦 تفاصيل الطلب</div>
+    <div class="order-card">
+      <div class="oc-accent green"></div>
+      <div class="oc-header">
+        <span class="oc-id">#ORD-2847</span>
+        <span class="oc-badge badge-active">🟢 في الطريق</span>
+      </div>
+      <div class="oc-item-name">برجر دبل + بيبسي + بطاطس</div>
+      <div class="oc-addr">📍 شارع عباس العقاد، مدينة نصر</div>
+      <div class="oc-meta">
+        <div class="oc-meta-item">📱 <strong>01012345678</strong></div>
+        <div class="oc-meta-item">💰 <strong>85 ج</strong></div>
+      </div>
+      <div class="action-row">
+        <button class="btn btn-primary" onclick="toast('📞 جاري الاتصال...')">📞 اتصال بالعميل</button>
+        <button class="btn btn-danger" onclick="toast('⚠️ تم إبلاغ المشرف')">⚠️ مشكلة</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========== ORDERS PAGE =========== -->
+  <div class="page" id="page-orders">
+    <div class="section-label" style="margin-bottom:12px">📦 جميع الطلبات</div>
+
+    <div class="filter-bar">
+      <button class="f-chip active" onclick="filterOrders(this)">الكل (5)</button>
+      <button class="f-chip" onclick="filterOrders(this)">🟢 نشط (1)</button>
+      <button class="f-chip" onclick="filterOrders(this)">🟡 انتظار (2)</button>
+      <button class="f-chip" onclick="filterOrders(this)">✅ مكتمل (2)</button>
+    </div>
+
+    <div id="orders-list">
+      <!-- Active -->
+      <div class="order-card current" data-status="active">
+        <div class="oc-accent green"></div>
+        <div class="oc-header"><span class="oc-id">#ORD-2847</span><span class="oc-badge badge-active">🟢 في الطريق</span></div>
+        <div class="oc-item-name">برجر دبل + بيبسي</div>
+        <div class="oc-addr">📍 مدينة نصر، شارع عباس العقاد</div>
+        <div class="oc-meta">
+          <div class="oc-meta-item">⏱️ <strong>12 د</strong></div>
+          <div class="oc-meta-item">💰 <strong>85 ج</strong></div>
+        </div>
+        <div class="progress-steps"><div class="step done"></div><div class="step done"></div><div class="step active"></div><div class="step"></div></div>
+        <div class="action-row">
+          <button class="btn btn-primary" onclick="toast('📞 اتصال...')">📞 اتصال</button>
+          <button class="btn btn-secondary" onclick="switchPage('map')">🗺️ خريطة</button>
+        </div>
+      </div>
+
+      <!-- Pending 1 -->
+      <div class="order-card" data-status="pending">
+        <div class="oc-accent yellow"></div>
+        <div class="oc-header"><span class="oc-id">#ORD-2851</span><span class="oc-badge badge-pending">🟡 انتظار</span></div>
+        <div class="oc-item-name">كشري كبير + عصير مانجو</div>
+        <div class="oc-addr">📍 الزيتون، شارع النزهة</div>
+        <div class="oc-meta">
+          <div class="oc-meta-item">⏱️ <strong>~35 د</strong></div>
+          <div class="oc-meta-item">💰 <strong>45 ج</strong></div>
+        </div>
+      </div>
+
+      <!-- Pending 2 -->
+      <div class="order-card" data-status="pending">
+        <div class="oc-accent yellow"></div>
+        <div class="oc-header"><span class="oc-id">#ORD-2853</span><span class="oc-badge badge-pending">🟡 انتظار</span></div>
+        <div class="oc-item-name">بيتزا وسط + دجاج مشوي</div>
+        <div class="oc-addr">📍 نصر سيتي، حي السفارات</div>
+        <div class="oc-meta">
+          <div class="oc-meta-item">⏱️ <strong>~55 د</strong></div>
+          <div class="oc-meta-item">💰 <strong>120 ج</strong></div>
+        </div>
+      </div>
+
+      <!-- Done 1 -->
+      <div class="order-card" data-status="done">
+        <div class="oc-accent blue"></div>
+        <div class="oc-header"><span class="oc-id">#ORD-2843</span><span class="oc-badge badge-done">✅ مكتمل</span></div>
+        <div class="oc-item-name">كباب + أرز + سلطة</div>
+        <div class="oc-addr">📍 المعادي، شارع 9</div>
+        <div class="oc-meta">
+          <div class="oc-meta-item">💰 <strong>120 ج</strong></div>
+          <div class="oc-meta-item">⭐ <strong class="text-yellow">5.0</strong></div>
+          <div class="oc-meta-item text-green">✅ <strong>تم التسليم</strong></div>
+        </div>
+      </div>
+
+      <!-- Done 2 -->
+      <div class="order-card" data-status="done">
+        <div class="oc-accent blue"></div>
+        <div class="oc-header"><span class="oc-id">#ORD-2845</span><span class="oc-badge badge-done">✅ مكتمل</span></div>
+        <div class="oc-item-name">فطير بالجبن + قهوة عربي</div>
+        <div class="oc-addr">📍 مصر الجديدة، شارع الميرغني</div>
+        <div class="oc-meta">
+          <div class="oc-meta-item">💰 <strong>65 ج</strong></div>
+          <div class="oc-meta-item">⭐ <strong class="text-yellow">4.8</strong></div>
+          <div class="oc-meta-item text-green">✅ <strong>تم التسليم</strong></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========== EARNINGS PAGE =========== -->
+  <div class="page" id="page-earnings">
+    <div class="earnings-hero">
+      <div class="eh-label">أرباح اليوم – الخميس</div>
+      <div class="eh-amount">230<span> ج</span></div>
+      <div class="eh-row">
+        <div class="eh-item"><div class="v">1,840 ج</div><div class="l">هذا الأسبوع</div></div>
+        <div class="eh-item"><div class="v">7,200 ج</div><div class="l">هذا الشهر</div></div>
+        <div class="eh-item"><div class="v">46 ج</div><div class="l">متوسط الطلب</div></div>
+      </div>
+    </div>
+
+    <!-- Weekly bar chart -->
+    <div class="bar-chart">
+      <div class="bar-chart-title">📊 أرباح الأسبوع</div>
+      <div class="bars" id="weekBars">
+        <!-- rendered by JS -->
+      </div>
+    </div>
+
+    <!-- Breakdown -->
+    <div class="section-label">💳 تفصيل الأرباح</div>
+    <div class="breakdown-card">
+      <div class="bc-row">
+        <div class="bc-icon" style="background:rgba(0,230,118,0.1)">📦</div>
+        <div>
+          <div class="bc-label">عمولة الطلبات</div>
+          <div class="bc-sub">5 طلبات × 38 ج</div>
+        </div>
+        <div class="bc-amount text-green">190 ج</div>
+      </div>
+      <div class="bc-row">
+        <div class="bc-icon" style="background:rgba(255,214,0,0.1)">⭐</div>
+        <div>
+          <div class="bc-label">مكافأة التقييم</div>
+          <div class="bc-sub">تقييم 4.9 – مكافأة يومية</div>
+        </div>
+        <div class="bc-amount text-yellow">25 ج</div>
+      </div>
+      <div class="bc-row">
+        <div class="bc-icon" style="background:rgba(0,176,255,0.1)">⚡</div>
+        <div>
+          <div class="bc-label">مكافأة السرعة</div>
+          <div class="bc-sub">متوسط 28 دقيقة</div>
+        </div>
+        <div class="bc-amount text-blue">15 ج</div>
+      </div>
+      <div class="bc-row" style="background:rgba(255,92,0,0.04)">
+        <div class="bc-icon" style="background:rgba(255,92,0,0.15)">💰</div>
+        <div>
+          <div class="bc-label fw-900">الإجمالي اليوم</div>
+          <div class="bc-sub">الخميس 26 فبراير</div>
+        </div>
+        <div class="bc-amount text-orange fw-900">230 ج</div>
+      </div>
+    </div>
+
+    <!-- Payout -->
+    <div class="breakdown-card">
+      <div class="bc-row">
+        <div class="bc-icon" style="background:rgba(170,0,255,0.1)">🏦</div>
+        <div>
+          <div class="bc-label">رصيد محفظتي</div>
+          <div class="bc-sub">آخر تحديث منذ 2 ساعة</div>
+        </div>
+        <div class="bc-amount" style="color:#AA00FF">1,840 ج</div>
+      </div>
+    </div>
+
+    <button class="nav-btn" style="background:linear-gradient(135deg,#00994d,#00E676)" onclick="toast('💸 تم طلب السحب بنجاح!')">
+      💸 سحب الأرباح الآن
+    </button>
+  </div>
+
+  <!-- =========== PROFILE PAGE =========== -->
+  <div class="page" id="page-profile">
+    <div class="profile-hero">
+      <div class="profile-avatar">🏍️</div>
+      <div>
+        <div class="profile-name">محمد علي أحمد</div>
+        <div class="profile-id">ID: DRV-10247</div>
+        <div class="profile-badges">
+          <span class="p-badge">⭐ 4.9</span>
+          <span class="p-badge" style="background:rgba(0,230,118,0.15);color:var(--green)">✅ موثّق</span>
+          <span class="p-badge" style="background:rgba(0,176,255,0.15);color:var(--blue)">🏆 بلاتيني</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-label">⚙️ الإعدادات</div>
+    <div class="settings-card">
+      <div class="setting-row" onclick="toast('🔔 إعدادات الإشعارات')">
+        <div class="sr-icon" style="background:rgba(255,92,0,0.1)">🔔</div>
+        <div>
+          <div class="sr-label">الإشعارات</div>
+          <div class="sr-sub fs-12 text-muted">طلبات جديدة وتنبيهات</div>
+        </div>
+        <div class="toggle on" onclick="event.stopPropagation();this.classList.toggle('on')"></div>
+      </div>
+
+      <div class="setting-row">
+        <div class="sr-icon" style="background:rgba(0,176,255,0.1)">📍</div>
+        <div>
+          <div class="sr-label">مشاركة الموقع</div>
+          <div class="sr-sub fs-12 text-muted">GPS مشغّل دائماً</div>
+        </div>
+        <div class="toggle on" onclick="this.classList.toggle('on')"></div>
+      </div>
+
+      <div class="setting-row">
+        <div class="sr-icon" style="background:rgba(170,0,255,0.1)">🌙</div>
+        <div>
+          <div class="sr-label">الوضع الليلي</div>
+          <div class="sr-sub fs-12 text-muted">مفعّل تلقائياً</div>
+        </div>
+        <div class="toggle on" onclick="this.classList.toggle('on')"></div>
+      </div>
+
+      <div class="setting-row" onclick="toast('🔔 إعداد عدم الإزعاج')">
+        <div class="sr-icon" style="background:rgba(255,214,0,0.1)">🔕</div>
+        <div>
+          <div class="sr-label">عدم الإزعاج</div>
+          <div class="sr-sub fs-12 text-muted">إيقاف مؤقت للتنبيهات</div>
+        </div>
+        <div class="toggle" onclick="event.stopPropagation();this.classList.toggle('on')"></div>
+      </div>
+    </div>
+
+    <div class="section-label">🛠️ الحساب</div>
+    <div class="settings-card">
+      <div class="setting-row" onclick="toast('📄 عرض المستندات')">
+        <div class="sr-icon" style="background:rgba(0,230,118,0.1)">📄</div>
+        <div><div class="sr-label">مستنداتي</div><div class="sr-sub fs-12 text-muted">رخصة، هوية، دراجة</div></div>
+        <div class="sr-arrow">←</div>
+      </div>
+
+      <div class="setting-row" onclick="toast('💬 تواصل مع الدعم')">
+        <div class="sr-icon" style="background:rgba(0,176,255,0.1)">💬</div>
+        <div><div class="sr-label">الدعم الفني</div><div class="sr-sub fs-12 text-muted">متاح 24/7</div></div>
+        <div class="sr-arrow">←</div>
+      </div>
+
+      <div class="setting-row" onclick="toast('🚪 تم تسجيل الخروج')">
+        <div class="sr-icon" style="background:rgba(255,23,68,0.1)">🚪</div>
+        <div><div class="sr-label" style="color:var(--red)">تسجيل الخروج</div></div>
+        <div class="sr-arrow">←</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom Nav -->
+  <nav class="bottom-nav">
+    <div class="bn-item active" id="bn-home" onclick="switchPage('home')">
+      <div class="bn-indicator"></div>
+      <div class="bn-icon">🏠</div>
+      <div class="bn-label">الرئيسية</div>
+    </div>
+    <div class="bn-item" id="bn-map" onclick="switchPage('map')">
+      <div class="bn-indicator"></div>
+      <div class="bn-icon">🗺️</div>
+      <div class="bn-label">الخريطة</div>
+    </div>
+    <div class="bn-item" id="bn-orders" onclick="switchPage('orders')">
+      <div class="bn-indicator"></div>
+      <div class="bn-icon">📦</div>
+      <div class="bn-notif"></div>
+      <div class="bn-label">طلباتي</div>
+    </div>
+    <div class="bn-item" id="bn-earnings" onclick="switchPage('earnings')">
+      <div class="bn-indicator"></div>
+      <div class="bn-icon">💰</div>
+      <div class="bn-label">أرباحي</div>
+    </div>
+    <div class="bn-item" id="bn-profile" onclick="switchPage('profile')">
+      <div class="bn-indicator"></div>
+      <div class="bn-icon">👤</div>
+      <div class="bn-label">حسابي</div>
+    </div>
+  </nav>
+</div>
+
+<!-- New Order Alert Sheet -->
+<div class="new-order-alert" id="newOrderAlert" onclick="closeOrderAlert(event)">
+  <div class="noa-sheet">
+    <div class="noa-header">
+      <span class="noa-icon">🔔</span>
+      <div class="noa-title">طلب جديد!</div>
+      <div class="noa-sub">طلب جديد بالقرب منك</div>
+    </div>
+    <div class="noa-details">
+      <div class="noa-row"><span class="noa-key">رقم الطلب</span><span class="noa-val text-orange">#ORD-2855</span></div>
+      <div class="noa-row"><span class="noa-key">المطعم</span><span class="noa-val">ماكدونالدز – مدينة نصر</span></div>
+      <div class="noa-row"><span class="noa-key">العنوان</span><span class="noa-val">شارع مكرم عبيد</span></div>
+      <div class="noa-row"><span class="noa-key">المسافة</span><span class="noa-val text-blue">1.8 كم</span></div>
+      <div class="noa-row"><span class="noa-key">المبلغ</span><span class="noa-val text-green">95 ج</span></div>
+    </div>
+    <div class="noa-timer">
+      <span class="timer-count" id="timerCount">15</span>
+      ثانية للقبول
+    </div>
+    <div class="noa-actions">
+      <button class="btn btn-danger" style="flex:1" onclick="rejectOrder()">❌ رفض</button>
+      <button class="btn btn-green" style="flex:2" onclick="acceptOrder()">✅ قبول الطلب</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toastEl"></div>
+
+<!-- Install Banner -->
+<div class="install-banner" id="installBanner">
+  <div class="ib-icon">📲</div>
+  <div class="ib-text">
+    <div class="ib-title">نزّل التطبيق!</div>
+    <div class="ib-sub">اضغط "إضافة للشاشة الرئيسية"</div>
+  </div>
+  <button class="ib-btn" id="installBtn" onclick="installApp()">تثبيت</button>
+  <button class="ib-close" onclick="document.getElementById('installBanner').classList.remove('show')">✕</button>
+</div>
+
+<script>
+// ============================
+// PWA REGISTRATION
+// ============================
+let deferredPrompt = null;
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js')
+      .then(reg => console.log('SW registered:', reg.scope))
+      .catch(err => console.log('SW error:', err));
+  });
+}
+
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+  setTimeout(() => {
+    document.getElementById('installBanner').classList.add('show');
+  }, 3000);
+});
+
+function installApp() {
+  if (deferredPrompt) {
+    deferredPrompt.prompt();
+    deferredPrompt.userChoice.then(choice => {
+      if (choice.outcome === 'accepted') toast('🎉 تم تثبيت التطبيق بنجاح!');
+      deferredPrompt = null;
+      document.getElementById('installBanner').classList.remove('show');
+    });
+  } else {
+    toast('📲 افتح القائمة واختر "إضافة للشاشة الرئيسية"');
+    document.getElementById('installBanner').classList.remove('show');
+  }
+}
+
+// ============================
+// SPLASH
+// ============================
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    document.getElementById('splash').classList.add('hide');
+    setTimeout(() => document.getElementById('splash').remove(), 600);
+  }, 2000);
+});
+
+// ============================
+// NAVIGATION
+// ============================
+function switchPage(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.bn-item').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  const bn = document.getElementById('bn-' + name);
+  if (bn) bn.classList.add('active');
+}
+
+// ============================
+// TOAST
+// ============================
+let toastTimer;
+function toast(msg) {
+  const el = document.getElementById('toastEl');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 3000);
+}
+
+// ============================
+// ONLINE TOGGLE
+// ============================
+let isOnline = true;
+function toggleOnline() {
+  isOnline = !isOnline;
+  const pill = document.getElementById('onlinePill');
+  const txt = document.getElementById('onlineText');
+  pill.classList.toggle('offline', !isOnline);
+  txt.textContent = isOnline ? 'متصل' : 'غير متصل';
+  toast(isOnline ? '🟢 أنت الآن متصل ومتاح للطلبات' : '🔴 تم إيقاف استقبال الطلبات');
+}
+
+// ============================
+// NEW ORDER ALERT
+// ============================
+let timerInterval = null;
+
+function showNewOrder() {
+  document.getElementById('newOrderAlert').classList.add('show');
+  document.getElementById('notifBadge').style.display = 'none';
+  let count = 15;
+  document.getElementById('timerCount').textContent = count;
+  timerInterval = setInterval(() => {
+    count--;
+    document.getElementById('timerCount').textContent = count;
+    if (count <= 0) {
+      clearInterval(timerInterval);
+      rejectOrder();
+      toast('⏰ انتهى وقت القبول – تم تمرير الطلب');
+    }
+  }, 1000);
+}
+
+function closeOrderAlert(e) {
+  if (e.target === document.getElementById('newOrderAlert')) {
+    clearInterval(timerInterval);
+    document.getElementById('newOrderAlert').classList.remove('show');
+  }
+}
+
+function acceptOrder() {
+  clearInterval(timerInterval);
+  document.getElementById('newOrderAlert').classList.remove('show');
+  toast('✅ تم قبول الطلب #ORD-2855 بنجاح!');
+  const hOrders = document.getElementById('h-orders');
+  hOrders.textContent = parseInt(hOrders.textContent) + 1;
+}
+
+function rejectOrder() {
+  clearInterval(timerInterval);
+  document.getElementById('newOrderAlert').classList.remove('show');
+  toast('❌ تم رفض الطلب');
+}
+
+// ============================
+// ORDER COMPLETE
+// ============================
+function completeOrder() {
+  toast('🎉 تم تسليم الطلب #ORD-2847 بنجاح! +85 جنيه');
+  // Update UI
+  setTimeout(() => {
+    const card = document.querySelector('.order-card.current');
+    if (card) {
+      card.style.opacity = '0.5';
+      card.querySelector('.oc-badge').className = 'oc-badge badge-done';
+      card.querySelector('.oc-badge').textContent = '✅ مكتمل';
+    }
+  }, 500);
+}
+
+// ============================
+// FILTER ORDERS
+// ============================
+function filterOrders(el) {
+  document.querySelectorAll('.f-chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  const text = el.textContent;
+  const all = document.querySelectorAll('#orders-list .order-card');
+  all.forEach(card => {
+    const status = card.dataset.status;
+    if (text.includes('الكل')) { card.style.display = ''; return; }
+    if (text.includes('نشط') && status === 'active') { card.style.display = ''; return; }
+    if (text.includes('انتظار') && status === 'pending') { card.style.display = ''; return; }
+    if (text.includes('مكتمل') && status === 'done') { card.style.display = ''; return; }
+    card.style.display = 'none';
+  });
+}
+
+// ============================
+// EARNINGS BAR CHART
+// ============================
+const weekData = [
+  { day: 'أحد', val: 280, pct: 88, today: false },
+  { day: 'اثنين', val: 320, pct: 100, today: false },
+  { day: 'ثلاثاء', val: 190, pct: 59, today: false },
+  { day: 'أربعاء', val: 260, pct: 81, today: false },
+  { day: 'خميس', val: 230, pct: 72, today: true },
+];
+
+function renderBars() {
+  const container = document.getElementById('weekBars');
+  if (!container) return;
+  container.innerHTML = weekData.map(d => `
+    <div class="bar-col">
+      <div class="bar-val">${d.val}</div>
+      <div class="bar-track">
+        <div class="bar-fill ${d.today ? 'today' : ''}" style="height:0%" data-pct="${d.pct}"></div>
+      </div>
+      <div class="bar-day">${d.day}</div>
+    </div>
+  `).join('');
+
+  // Animate bars
+  setTimeout(() => {
+    document.querySelectorAll('.bar-fill').forEach(bar => {
+      bar.style.height = bar.dataset.pct + '%';
+    });
+  }, 100);
+}
+
+// Re-render bars when earnings tab is shown
+const origSwitch = switchPage;
+function switchPage(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.bn-item').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  const bn = document.getElementById('bn-' + name);
+  if (bn) bn.classList.add('active');
+  if (name === 'earnings') renderBars();
+}
+
+// Init bars
+renderBars();
+
+// ============================
+// SIMULATE LIVE LOCATION
+// ============================
+let locInterval;
+function startLiveTracking() {
+  const dot = document.querySelector('.my-location');
+  if (!dot) return;
+  let x = 0; let y = 0;
+  locInterval = setInterval(() => {
+    x += (Math.random() - 0.5) * 2;
+    y += (Math.random() - 0.5) * 2;
+    dot.style.transform = `translate(calc(-50% + ${x}px), calc(-50% + ${y}px))`;
+  }, 1500);
+}
+
+startLiveTracking();
+
+// Show banner on iOS (no beforeinstallprompt)
+const isIOS = /iphone|ipad|ipod/.test(navigator.userAgent.toLowerCase());
+const isStandalone = window.matchMedia('(display-mode: standalone)').matches;
+if (isIOS && !isStandalone) {
+  setTimeout(() => {
+    document.getElementById('installBanner').classList.add('show');
+    document.querySelector('.ib-sub').textContent = 'Safari: اضغط Share ثم "Add to Home Screen"';
+  }, 4000);
+}
+
+// Initial toast
+setTimeout(() => toast('🚀 مرحباً محمد! لديك 3 طلبات انتظار'), 2500);
+</script>
+</body>
+</html>
